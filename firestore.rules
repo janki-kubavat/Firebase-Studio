@@ -1,0 +1,177 @@
+/**
+ * @file This file defines the Firestore Security Rules for the NoteX application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user data, notes, and chat history.
+ * Guest user chat data is stored separately with session-based access control.
+ * All authorization decisions are based on the authenticated user's UID (`request.auth.uid`).
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user account information.
+ * - /users/{userId}/notes/{noteId}: Stores user-uploaded notes.
+ * - /users/{userId}/chats/{chatId}: Stores chat sessions for logged-in users.
+ * - /users/{userId}/chats/{chatId}/messages/{messageId}: Stores messages within a chat session.
+ * - /otps/{otpId}: Stores OTP information for email verification.
+ * - /guest_chats/{chatId}: Stores temporary chat sessions for guest users.
+ * - /guest_chats/{chatId}/messages/{messageId}: Stores messages within a guest chat session.
+ *
+ * Key Security Decisions:
+ * - User data, notes, and chats are accessible only to the owning user.
+ * - OTP data is tightly controlled to prevent unauthorized access.
+ * - Guest chat data is isolated and accessed based on session IDs.
+ * - Data schema is not strictly enforced during this prototyping phase, except for fields critical for authorization.
+ *
+ * Denormalization for Authorization:
+ * - The `userId` is present in the path for user-owned data, allowing for simple `isOwner(userId)` checks.
+ * - OTP data is secured using a combination of unique IDs and server-side management, rather than relying on client-provided user IDs.
+ *
+ * Structural Segregation:
+ * - Guest chat data is stored in a separate collection (`/guest_chats`) to isolate it from authenticated user data.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages user account information.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their own user document.
+     * @allow (get) User with ID 'user123' can read their own user document.
+     * @allow (update) User with ID 'user123' can update their own user document.
+     * @allow (delete) User with ID 'user123' can delete their own user document.
+     * @deny (create) User with ID 'user456' cannot create a user document with ID 'user123'.
+     * @deny (get) User with ID 'user456' cannot read user document with ID 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Manages user-uploaded notes.
+     * @path /users/{userId}/notes/{noteId}
+     * @allow (create) User with ID 'user123' can create a note under their user document.
+     * @allow (get) User with ID 'user123' can read a note under their user document.
+     * @allow (update) User with ID 'user123' can update a note under their user document.
+     * @allow (delete) User with ID 'user123' can delete a note under their user document.
+     * @deny (create) User with ID 'user456' cannot create a note under user document with ID 'user123'.
+     * @deny (get) User with ID 'user456' cannot read a note under user document with ID 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/notes/{noteId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Manages chat sessions for logged-in users.
+     * @path /users/{userId}/chats/{chatId}
+     * @allow (create) User with ID 'user123' can create a chat session under their user document.
+     * @allow (get) User with ID 'user123' can read a chat session under their user document.
+     * @allow (update) User with ID 'user123' can update a chat session under their user document.
+     * @allow (delete) User with ID 'user123' can delete a chat session under their user document.
+     * @deny (create) User with ID 'user456' cannot create a chat session under user document with ID 'user123'.
+     * @deny (get) User with ID 'user456' cannot read a chat session under user document with ID 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/chats/{chatId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Manages messages within a chat session.
+     * @path /users/{userId}/chats/{chatId}/messages/{messageId}
+     * @allow (create) User with ID 'user123' can create a message in their chat session.
+     * @allow (get) User with ID 'user123' can read a message in their chat session.
+     * @allow (update) User with ID 'user123' can update a message in their chat session.
+     * @allow (delete) User with ID 'user123' can delete a message in their chat session.
+     * @deny (create) User with ID 'user456' cannot create a message in chat session under user document with ID 'user123'.
+     * @deny (get) User with ID 'user456' cannot read a message in chat session under user document with ID 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/chats/{chatId}/messages/{messageId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Manages OTP information for email verification.
+     * @path /otps/{otpId}
+     * @allow get: if false;
+     * @allow list: if false;
+     * @allow create: if false;
+     * @allow update: if false;
+     * @allow delete: if false;
+     * // TODO: Implement secure access rules for OTPs, likely using a server-side function.
+     */
+    match /otps/{otpId} {
+       allow get: if false;
+       allow list: if false;
+       allow create: if false;
+       allow update: if false;
+       allow delete: if false;
+    }
+
+    /**
+     * @description Manages temporary chat sessions for guest users.
+     * @path /guest_chats/{chatId}
+     * @allow get: if true;
+     * @allow list: if false;
+     * @allow create: if true;
+     * @allow update: if false;
+     * @allow delete: if false;
+     * // TODO: Implement secure access rules for guest chats based on session ID.
+     */
+    match /guest_chats/{chatId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if true;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Manages messages within a guest chat session.
+     * @path /guest_chats/{chatId}/messages/{messageId}
+     * @allow get: if true;
+     * @allow list: if false;
+     * @allow create: if true;
+     * @allow update: if false;
+     * @allow delete: if false;
+     * // TODO: Implement secure access rules for guest chat messages based on session ID.
+     */
+    match /guest_chats/{chatId}/messages/{messageId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if true;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

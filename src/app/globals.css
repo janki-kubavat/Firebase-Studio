@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 105 20% 94%;
+    --foreground: 225 35% 26%;
+
+    --card: 105 20% 94%;
+    --card-foreground: 225 35% 26%;
+
+    --popover: 105 20% 94%;
+    --popover-foreground: 225 35% 26%;
+
+    --primary: 225 35% 26%;
+    --primary-foreground: 105 20% 94%;
+
+    --secondary: 105 20% 89%;
+    --secondary-foreground: 225 35% 26%;
+
+    --muted: 105 20% 89%;
+    --muted-foreground: 225 35% 40%;
+
+    --accent: 179 44% 53%;
+    --accent-foreground: 225 35% 15%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 105 20% 84%;
+    --input: 105 20% 84%;
+    --ring: 179 44% 53%;
+
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 225 35% 10%;
+    --foreground: 105 20% 94%;
+
+    --card: 225 35% 10%;
+    --card-foreground: 105 20% 94%;
+
+    --popover: 225 35% 10%;
+    --popover-foreground: 105 20% 94%;
+
+    --primary: 179 44% 53%;
+    --primary-foreground: 225 35% 10%;
+
+    --secondary: 225 35% 15%;
+    --secondary-foreground: 105 20% 94%;
+
+    --muted: 225 35% 15%;
+    --muted-foreground: 105 20% 70%;
+
+    --accent: 179 44% 63%;
+    --accent-foreground: 225 35% 10%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 225 35% 20%;
+    --input: 225 35% 20%;
+    --ring: 179 44% 63%;
+
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@media print {
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-container {
+    padding: 1rem;
+    max-width: 100%;
+    margin: 0;
+    box-shadow: none;
+    border: none;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

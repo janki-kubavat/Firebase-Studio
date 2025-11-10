@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the NoteX application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "otp": {
+          "type": "string",
+          "description": "One-Time Password for email verification."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Indicates whether the user's email has been verified."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "isVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Note": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Note",
+      "type": "object",
+      "description": "Represents a user-uploaded note or document.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the note entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Note)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the note or document."
+        },
+        "fileType": {
+          "type": "string",
+          "description": "Type of the uploaded file (e.g., PDF, DOCX, TXT)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Extracted text content of the note."
+        },
+        "embedding": {
+          "type": "array",
+          "description": "Vector embedding of the note content.",
+          "items": {
+            "type": "number"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the note was uploaded.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the note was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "fileType",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Chat": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Chat",
+      "type": "object",
+      "description": "Represents a chat session between a user and the AI assistant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Chat). Nullable for guest users."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the chat session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the chat session ended.",
+          "format": "date-time"
+        },
+        "messages": {
+          "type": "array",
+          "description": "Array of message objects within the chat.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isTemporary": {
+          "type": "boolean",
+          "description": "Indicates whether the chat is temporary and should not be saved."
+        }
+      },
+      "required": [
+        "id",
+        "startTime",
+        "endTime",
+        "messages",
+        "isTemporary"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",.
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message within a chat session.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "chatId": {
+          "type": "string",
+          "description": "Reference to Chat. (Relationship: Chat 1:N Message)"
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates who sent the message (user or AI)."
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was sent.",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string",
+          "description": "Source of the answer ('Answer from Notes' or 'Answer from LLM')."
+        }
+      },
+      "required": [
+        "id",
+        "chatId",
+        "sender",
+        "content",
+        "timestamp"
+      ]
+    },
+    "OTP": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OTP",
+      "type": "object",
+      "description": "Stores OTP (One-Time Password) information for email verification.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OTP record."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address associated with the OTP.",
+          "format": "email"
+        },
+        "otp": {
+          "type": "string",
+          "description": "The OTP value."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the OTP was generated.",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the OTP expires.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "otp",
+        "createdAt",
+        "expiresAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user account information. Path-based ownership: only the user can access their document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notes/{noteId}",
+        "definition": {
+          "entityName": "Note",
+          "schema": {
+            "$ref": "#/backend/entities/Note"
+          },
+          "description": "Stores user uploaded notes. Path-based ownership: only the user can access their notes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "noteId",
+              "description": "The unique identifier for the note."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chats/{chatId}",
+        "definition": {
+          "entityName": "Chat",
+          "schema": {
+            "$ref": "#/backend/entities/Chat"
+          },
+          "description": "Stores chat history for logged-in users. Path-based ownership: only the user can access their chats.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "chatId",
+              "description": "The unique identifier for the chat session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages within a chat session.  Path-based ownership: only the user can access messages in their chats.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "chatId",
+              "description": "The unique identifier for the chat session."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/otps/{otpId}",
+        "definition": {
+          "entityName": "OTP",
+          "schema": {
+            "$ref": "#/backend/entities/OTP"
+          },
+          "description": "Stores OTP information for email verification.  Secure access rules to prevent unauthorized access to OTP data.",
+          "params": [
+            {
+              "name": "otpId",
+              "description": "The unique identifier for the OTP record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/guest_chats/{chatId}",
+        "definition": {
+          "entityName": "Chat",
+          "schema": {
+            "$ref": "#/backend/entities/Chat"
+          },
+          "description": "Stores temporary chat history for guest users.  Access rules restrict access based on a session ID.",
+          "params": [
+            {
+              "name": "chatId",
+              "description": "The unique identifier for the guest chat session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/guest_chats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages within a guest chat session. Access rules to restrict access to a particular session.",
+          "params": [
+            {
+              "name": "chatId",
+              "description": "The unique identifier for the guest chat session."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the NoteX application's requirements for storing user data, notes, chat history, and OTP information. The structure prioritizes security, scalability, and debuggability by adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters).  Authorization Independence is achieved through path-based ownership and denormalization (copying user IDs where needed).  This avoids complex `get()` calls in security rules, thus simplifying rules and making atomic operations possible. Structural Segregation is used to keep data with different security requirements in separate collections (e.g., user data, notes). Access modeling standardizes authorization patterns, using path-based ownership for user-owned data and membership maps where applicable.\n\nThe structure supports the QAPs by:\n\n1.  Using path-based ownership (`/users/{userId}/notes/{noteId}`) to ensure that only the owner can list their notes.\n2.  Storing chat history in a user-specific subcollection (`/users/{userId}/chats/{chatId}`), allowing users to only access their own chat data.  Guest users' chat history is stored separately under `/guest_chats/{chatId}` with appropriate security rules to restrict access.\n\nThis design facilitates simple and robust security rules by making authorization context explicit in the data structure and avoiding hierarchical authorization dependencies."
+  }
+}
